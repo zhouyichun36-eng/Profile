@@ -8,6 +8,7 @@ const totalPageLabel = document.querySelector("#total-pages");
 const slideRange = document.querySelector("#slide-range");
 const zoomControl = document.querySelector(".zoom-control");
 const customCursor = document.querySelector(".custom-cursor");
+const mobileQuery = window.matchMedia("(max-width: 820px)");
 
 function padPage(number) {
   return String(number).padStart(2, "0");
@@ -48,7 +49,7 @@ function updatePageControls(index) {
 }
 
 function getCurrentIndex() {
-  if (window.matchMedia("(max-width: 640px)").matches) {
+  if (mobileQuery.matches) {
     const viewportMiddle = window.scrollY + window.innerHeight / 2;
     return slides.reduce((closest, slide, index) => {
       const distance = Math.abs(slide.offsetTop + slide.offsetHeight / 2 - viewportMiddle);
@@ -86,8 +87,9 @@ function updateActiveState() {
 function scrollToSlide(index, behavior = "smooth") {
   const nextIndex = Math.min(slides.length - 1, Math.max(0, index));
 
-  if (window.matchMedia("(max-width: 640px)").matches) {
+  if (mobileQuery.matches) {
     slides[nextIndex].scrollIntoView({ behavior, block: "start" });
+    history.replaceState(null, "", `#${slides[nextIndex].id}`);
     updatePageControls(nextIndex);
     return;
   }
@@ -102,7 +104,7 @@ function scrollToHash(instant = false) {
   const index = slides.indexOf(target);
   if (index < 0) return;
 
-  if (window.matchMedia("(max-width: 640px)").matches) {
+  if (mobileQuery.matches) {
     target.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "start" });
     return;
   }
@@ -162,7 +164,7 @@ if (customCursor && window.matchMedia("(pointer: fine)").matches) {
 
 let wheelLock = false;
 deck.addEventListener("wheel", (event) => {
-  if (window.matchMedia("(max-width: 640px)").matches) return;
+  if (mobileQuery.matches) return;
   event.preventDefault();
   if (wheelLock) return;
 
